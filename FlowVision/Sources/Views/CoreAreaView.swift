@@ -51,24 +51,35 @@ class CoreAreaView: NSView {
     }
     
     override func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation {
-        if sender.draggingSource == nil {
-            return .link
-        } else {
-            return .every
+        if let viewController = getViewController(self){
+            if viewController.publicVar.isInLargeView {
+                return .link
+            }
         }
+        return .every
     }
     
     override func performDragOperation(_ sender: NSDraggingInfo) -> Bool {
-        if sender.draggingSource == nil {
-            let pasteboard = sender.draggingPasteboard
-            if let urls = pasteboard.readObjects(forClasses: [NSURL.self], options: nil) as? [URL] {
-                getViewController(self)?.handleDraggedFiles(urls)
-                return true
+        if let viewController = getViewController(self) {
+            if viewController.publicVar.isInLargeView {
+                let pasteboard = sender.draggingPasteboard
+                if let urls = pasteboard.readObjects(forClasses: [NSURL.self], options: nil) as? [URL] {
+                    getViewController(self)?.handleDraggedFiles(urls)
+                    return true
+                }
+            }else{
+                if sender.draggingSource is CustomCollectionView {
+                    return false
+                }
+                if let curFolderUrl = URL(string: viewController.fileDB.curFolder){
+                    viewController.handleMove(targetURL: curFolderUrl, pasteboard: sender.draggingPasteboard)
+                    if sender.draggingSource is CustomOutlineView {
+                        viewController.refreshTreeView()
+                    }
+                    return true
+                }
             }
-            return false
-        }else{
-            return false
         }
-        
+        return false
     }
 }
