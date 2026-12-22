@@ -4,3 +4,7 @@ LocalDev.xcconfig
 .mindfs/
 dist/
 build/
+
+.derived/
+*.dmg
+*.zip
